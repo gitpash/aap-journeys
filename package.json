@@ -1,0 +1,10 @@
+{
+  "name": "aap-journeys",
+  "version": "0.1.0",
+  "description": "Portable end-to-end scenario checks (journeys) for coding agents and CI. Reference implementation, no dependencies.",
+  "private": true,
+  "type": "module",
+  "bin": { "journeys": "core/journeys.mjs" },
+  "scripts": { "test": "node --test" },
+  "engines": { "node": ">=20" }
+}
