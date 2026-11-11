@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "aap-journeys/manifest.schema.json",
+  "title": "journeys manifest v1",
+  "description": "Read from <layout.journeys>/manifest.json in each adopting repo. See spec/SPEC.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "journeys"],
+  "properties": {
+    "_comment": { "type": "string" },
+    "version": { "const": 1 },
+    "journeys": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/journey" }
+    }
+  },
+  "definitions": {
+    "journey": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "doc", "zone", "tests", "run"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "description": "Unique journey id within the repo, shown in the report." },
+        "doc": { "type": "string", "minLength": 1, "description": "Repo-relative path of the journey doc." },
+        "zone": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Repo-relative path PREFIXES whose changes touch this journey. No globs."
+        },
+        "tests": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Repo-relative test files substituted for {files} in run."
+        },
+        "run": {
+          "type": "string",
+          "pattern": "\\{files\\}",
+          "description": "Shell command. Exit 0 pass, 1 fail, 2 cannot run (SKIPPED, never a pass)."
+        },
+        "seams": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^(gql|grpc|event|rest):.+" },
+          "description": "Canonical server-side contract ids this journey calls or serves, e.g. gql:Mutation.placeOrder. The only hand-written cross-repo data. Matched by search, never by a central list."
+        }
+      }
+    }
+  }
+}
