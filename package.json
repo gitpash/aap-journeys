@@ -4,7 +4,14 @@
   "description": "Portable end-to-end scenario checks (journeys) for coding agents and CI. Reference implementation, no dependencies.",
   "private": true,
   "type": "module",
-  "bin": { "journeys": "core/journeys.mjs" },
-  "scripts": { "test": "node --test" },
-  "engines": { "node": ">=20" }
+  "bin": {
+    "journeys": "core/journeys.mjs"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
 }

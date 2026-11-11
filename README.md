@@ -87,4 +87,4 @@ Be skeptical of this until it has been measured on your code.
 
 ## License
 
-Not chosen yet. See [`LICENSE.TODO`](LICENSE.TODO).
+MIT. See [`LICENSE`](LICENSE).

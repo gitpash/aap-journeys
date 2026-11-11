@@ -1,9 +1,0 @@
-TODO (owner): this repository has NO license yet, so nobody may legally reuse it.
-
-Choose one before publishing, then replace this file with a file named LICENSE
-containing the full text, and add a license field to package.json:
-
-  - MIT         simplest, permissive, no patent grant
-  - Apache-2.0  permissive, explicit patent grant
-
-This file intentionally does not pick one.
