@@ -1,0 +1,7 @@
+# The serving side. It has NO journey file: its contract change is found by the seam
+# string in the clients' manifests.
+type Query { orderStatus(id: ID!): OrderStatus }
+type Mutation { placeOrder(input: PlaceOrderInput!): Receipt! }
+type Receipt { orderId: ID! total: Int! }
+type OrderStatus { state: String! }
+input PlaceOrderInput { cartId: ID! }

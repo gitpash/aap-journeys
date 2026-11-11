@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "journeys": [
+    {
+      "id": "quick-buy",
+      "doc": "docs/journeys/quick-buy.md",
+      "zone": ["src/screens/"],
+      "tests": ["src/screens/quickBuy.test.mjs"],
+      "run": "node --test {files}",
+      "seams": ["gql:Mutation.placeOrder", "gql:Query.orderStatus"]
+    }
+  ]
+}

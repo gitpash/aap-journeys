@@ -1,0 +1,7 @@
+# Client operation: the contract is the root field, not this operation's name.
+mutation SubmitCheckout($input: PlaceOrderInput!) {
+  receipt: placeOrder(input: $input) {
+    orderId
+    total
+  }
+}

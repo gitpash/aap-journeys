@@ -1,0 +1,2 @@
+mutation Buy($input: PlaceOrderInput!) { placeOrder(input: $input) { orderId } }
+query Status($id: ID!) { orderStatus(id: $id) { state } }

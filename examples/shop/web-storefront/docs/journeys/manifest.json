@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "journeys": [
+    {
+      "id": "place-order",
+      "doc": "docs/journeys/place-order.md",
+      "zone": ["src/checkout/", "src/queries/PlaceOrder"],
+      "tests": ["src/checkout/walk.test.mjs"],
+      "run": "node --test {files}",
+      "seams": ["gql:Mutation.placeOrder"]
+    }
+  ]
+}

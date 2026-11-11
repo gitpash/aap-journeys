@@ -1,0 +1,4 @@
+profiles:
+  enabled: [journeys]
+layout:
+  journeys: docs/journeys/
