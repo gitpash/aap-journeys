@@ -1,39 +1,52 @@
 # Recipe: agent instructions (`CLAUDE.md` or `AGENTS.md`)
 
-The one place every coding agent working in the repo already reads. Put the duty here, not in a prompt that gets forgotten.
+The one place every coding agent working in the repo already reads. Put the duty here, not in a prompt that gets forgotten. There is no per-PR CI job; the local gate plus the PR-body block is the whole workflow.
 
-## Adopting repo
-
-```markdown
-## Journeys
-- Before every push run `node tools/journeys/journeys.mjs check --base origin/main`. FAIL means not done. SKIPPED is never a pass: say why it could not run.
-- `stale` needs a reason in the PR body. New behaviour in a journey zone gets a row in its journey doc in the same change.
-- End the report and the PR body with the `## Journeys` block (format below).
-- If the diff changes a contract this repo SERVES (GraphQL root field or its shape, gRPC method, topic), run `journeys discover <seam>` and list every neighbour leg as PASS, FAIL or `not verified: <reason>`.
-```
-
-## Serving repo with no journey file
+## Client repo (with manifest and runner)
 
 ```markdown
 ## Journeys
-Changing a root field or its shape, a gRPC method or a topic: name it as a seam (`gql:Mutation.placeOrder`), run `journeys discover <seam>`, and give the PR a `## Journeys` block with a `Contract change:` line and one row per neighbour leg.
+- Before every push run `node tools/journeys/journeys.mjs check --base origin/main --md` and paste the output as the `## Journeys` block in the PR body.
+- Do not leave an unwaived `FAIL` in a PR ready for review: fix it, or pass `--waive "<id>=<test> - <why false positive>"`.
+- `UNVERIFIED` (exit 2) is never a pass: keep the reason visible.
+- `stale` is informational; update the journey doc/test when behaviour changes.
+- Client repos never print or run neighbour legs. No CI workflow is needed.
 ```
 
-## The block
+## Serving repo (no manifest, no runner)
+
+```markdown
+## Journeys (serving side, no runner)
+- Trigger: if `git diff --name-only origin/main` touches schema, `.proto`, REST route, or topic definitions (e.g. `schema/*.graphql`, `proto/*.proto`, `src/routes/**`), this duty applies.
+- Name each changed contract as a canonical seam (`gql:Mutation.placeOrder`, `grpc:pkg.Svc/Method`, `event:orders.placed`, `rest:POST /v1/orders`).
+- Run `journeys discover <seam>` and search consumers (code search or local clones). If search returns nothing, record `Discovery: search, 0 hits (default branch only)` — never "no consumers".
+- For each consumer leg found, run it on a default-branch worktree or record `UNVERIFIED: <reason>`.
+- Hand-write the `## Journeys` block in the PR body with `Escalation:`, `Contract change:`, consumer table, and `Discovery:` line.
+```
+
+## Block examples
+
+Client PR:
 
 ```
 ## Journeys
-Own: place-order PASS (3 tests) | quick-buy not touched | stale: none
-Seams touched: gql:Mutation.placeOrder (serving side)
-Contract change: <what changed, additive or breaking>
-| neighbour leg | seam | status |
-| web-storefront#place-order | gql:Mutation.placeOrder | PASS (worktree main@<sha>) |
-| admin-portal (no leg) | gql:Mutation.placeOrder | uncovered consumer |
-Discovery: code search (default branches)
+Escalation: none
+Own: place-order PASS | stale: place-order (info)
+Contract change: none
 ```
 
-Client-only change: the first two lines plus `Contract change: none`.
+Serving PR:
+
+```
+## Journeys
+Escalation: breaking seam, 1 consumer not run
+Contract change: gql:Mutation.placeOrder - input field `couponCode` removed (breaking)
+| web-storefront#place-order | PASS (main@abc1234) |
+| mobile-app#quick-buy | UNVERIFIED: no local checkout |
+| admin-portal (no leg) | uncovered consumer |
+Discovery: search, 2 hits (default branch only)
+```
 
 ## Why here
 
-A rule that exists only in a task brief is skipped as soon as the brief is lost. The repo's agent file and the CI comment are the two things that reach every agent and every PR. Reviewers (human or agent) then compare the CI comment with the PR body block.
+A rule that exists only in a task brief is skipped as soon as the brief is lost. Putting the duty in `CLAUDE.md` / `AGENTS.md` makes it fire for every agent session in the repo, and a periodic audit over merged PRs verifies compliance without paying for per-PR CI.

@@ -8,10 +8,10 @@ Manifest entry (`docs/journeys/manifest.json`):
   "run": "npx jest {files} --no-coverage --passWithNoTests=false" }
 ```
 
-CI: run the check, never the whole suite, in the journey job.
+Local gate before push (paste output into the PR body):
 
-```yaml
-- run: node tools/journeys/journeys.mjs check --base origin/${{ github.base_ref }} --out journeys-report.md
+```bash
+node tools/journeys/journeys.mjs check --base origin/main --md
 ```
 
-Notes: `--passWithNoTests=false` makes a mistyped test path fail instead of passing silently. Jest exits 1 on failure, which is the FAIL contract.
+Notes: `--passWithNoTests=false` makes a mistyped test path fail instead of passing silently. Jest exits 1 on failure, which is the `FAIL` contract.

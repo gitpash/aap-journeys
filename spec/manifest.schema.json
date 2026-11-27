@@ -37,7 +37,7 @@
         "run": {
           "type": "string",
           "pattern": "\\{files\\}",
-          "description": "Shell command. Exit 0 pass, 1 fail, 2 cannot run (SKIPPED, never a pass)."
+          "description": "Shell command. Exit 0 pass, 1 fail, 2 cannot run (UNVERIFIED, never a pass)."
         },
         "seams": {
           "type": "array",

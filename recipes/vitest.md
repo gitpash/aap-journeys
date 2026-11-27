@@ -6,6 +6,6 @@
   "run": "npx vitest run {files}" }
 ```
 
-Use `vitest run`, not bare `vitest`: the bare command starts watch mode and never exits in CI.
+Use `vitest run`, not bare `vitest`: the bare command starts watch mode and never exits.
 
-CI snippet: same as [jest.md](jest.md), only the manifest `run` differs.
+Local gate before push: same as [jest.md](jest.md), only the manifest `run` differs.

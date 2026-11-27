@@ -21,4 +21,4 @@ What you get from it: `seam-touched` (you edited an operation that a journey dec
 
 Limits: root fields only. Fragments defined in other files do not add seams (they cannot add root fields). Operations built from string concatenation are invisible. Serving repos that declare a `gql` seam will get `seam-gone` because they do not call it: leave serving-side seams out of their manifests, or accept the warning.
 
-CI snippet: [github-actions/](github-actions/).
+Local gate before push: `node tools/journeys/journeys.mjs check --base origin/main --md`.
