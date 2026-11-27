@@ -1,6 +1,6 @@
 // End-to-end demo. Copies the fake repos to a temp dir, makes them git repos, changes the
-// shared contract operation in one client, runs `journeys check`, then finds the neighbour by
-// plain search (no catalog). Run: node examples/shop/demo.mjs
+// shared contract operation in one client, runs `journeys check --md` (PR-body block), then
+// finds the neighbour by plain search (no catalog). Run: node examples/shop/demo.mjs
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, cpSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -22,9 +22,9 @@ for (const repo of ['web-storefront', 'mobile-app']) {
 const web = join(tmp, 'web-storefront');
 // Touch the shared operation: the journey is touched through its zone AND through its seam.
 appendFileSync(join(web, 'src/queries/PlaceOrder.graphql'), '\n# adds a field next sprint\n');
-const { code, text } = main(['check', '--base', 'HEAD'], web);
+const { code, text } = main(['check', '--base', 'HEAD', '--md'], web);
 console.log(text);
 console.log(`check exit code: ${code}\n`);
 
-console.log('Neighbour search (plain grep over sibling repos, the offline stand-in for code search):');
+console.log('Serving-side neighbour search (plain grep over sibling repos, the offline stand-in for code search):');
 console.log(execFileSync('grep', ['-rlF', 'gql:Mutation.placeOrder', '--include=manifest.json', tmp], { encoding: 'utf8' }).replaceAll(`${tmp}/`, ''));

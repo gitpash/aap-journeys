@@ -1,7 +1,7 @@
 {
   "name": "aap-journeys",
-  "version": "0.1.0",
-  "description": "Portable end-to-end scenario checks (journeys) for coding agents and CI. Reference implementation, no dependencies.",
+  "version": "0.2.0",
+  "description": "Portable end-to-end scenario checks (journeys) for coding agents. Local gate, PR evidence block, no central catalog, no dependencies.",
   "private": true,
   "type": "module",
   "bin": {

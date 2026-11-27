@@ -1,11 +1,11 @@
 import { spawnSync } from 'node:child_process';
 import { dirname } from 'node:path';
 
-const BY_EXIT = { 0: 'PASS', 1: 'FAIL', 2: 'SKIPPED' };
+const BY_EXIT = { 0: 'PASS', 1: 'FAIL', 2: 'UNVERIFIED' };
 const quote = (s) => `'${s.replace(/'/g, `'\\''`)}'`;
 
-// Exit 0 PASS, 1 FAIL, 2 SKIPPED. Anything else (crash, signal, missing binary) is FAIL:
-// a broken runner must never look green.
+// Exit 0 PASS, 1 FAIL, 2 UNVERIFIED (could not run; never a pass).
+// Anything else (crash, signal, missing binary) is FAIL: a broken runner must never look green.
 export function runJourney(journey, cwd) {
   const cmd = journey.run.replaceAll('{files}', journey.tests.map(quote).join(' '));
   // Prefix PATH with the running node so `node ...` in `run` is the same node as the CLI.
@@ -18,8 +18,8 @@ export function runJourney(journey, cwd) {
   return { id: journey.id, status, detail: status === 'PASS' ? '' : tail };
 }
 
-// 1 if any FAIL, else 2 if any SKIPPED, else 0.
+// 1 if any unwaived FAIL, else 2 if any UNVERIFIED, else 0.
 export function exitCode(results) {
   if (results.some((r) => r.status === 'FAIL')) return 1;
-  return results.some((r) => r.status === 'SKIPPED') ? 2 : 0;
+  return results.some((r) => r.status === 'UNVERIFIED') ? 2 : 0;
 }

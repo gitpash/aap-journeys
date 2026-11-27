@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { discoverCommands } from './discover.mjs';
 import { journeysDir, loadManifest } from './manifest.mjs';
 import { mapJourneys } from './mapper.mjs';
-import { renderReport } from './render.mjs';
+import { renderPrBlock, renderReport } from './render.mjs';
 import { exitCode, runJourney } from './runner.mjs';
 import { isOperationFile, seamsOfFile } from './seams.mjs';
 
@@ -44,6 +44,21 @@ function opt(argv, name) {
   return i === -1 ? undefined : argv[i + 1];
 }
 
+function parseWaivers(argv) {
+  const waivers = new Map();
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] !== '--waive') continue;
+    const raw = argv[i + 1];
+    const eq = raw ? raw.indexOf('=') : -1;
+    if (!raw || eq <= 0 || !raw.slice(eq + 1).trim()) {
+      throw new Error('invalid --waive value (expected "<journey-id>=<test> - <reason>")');
+    }
+    waivers.set(raw.slice(0, eq).trim(), raw.slice(eq + 1).trim());
+    i++;
+  }
+  return waivers;
+}
+
 // Returns {code, text} so tests need no subprocess. Exit 3 = usage or config error.
 export function main(argv, cwd) {
   const [cmd, ...rest] = argv;
@@ -52,8 +67,11 @@ export function main(argv, cwd) {
       if (!rest[0]) return { code: 3, text: 'usage: journeys discover <seam>\n' };
       return { code: 0, text: discoverCommands(rest[0], journeysDir(cwd)).join('\n') + '\n' };
     }
-    if (cmd !== 'check') return { code: 3, text: 'usage: journeys check [--base <ref>] [--no-run] [--out file] [--manifest path] | journeys discover <seam>\n' };
+    if (cmd !== 'check') {
+      return { code: 3, text: 'usage: journeys check [--base <ref>] [--no-run] [--md] [--waive "<id>=<test> - <reason>"] [--out file] [--manifest path] | journeys discover <seam>\n' };
+    }
 
+    const waivers = parseWaivers(rest);
     const manifest = loadManifest(cwd, opt(rest, '--manifest'));
     if (!manifest) return { code: 0, text: 'No journeys manifest in this repo: not covered, nothing to check.\n' };
     const { mb, changed } = changedFiles(cwd, opt(rest, '--base') ?? defaultBase(cwd));
@@ -62,10 +80,15 @@ export function main(argv, cwd) {
 
     let results;
     if (!rest.includes('--no-run')) {
-      results = Object.fromEntries(map.touched.map((r) => [r.journey.id, runJourney(r.journey, cwd)]));
+      results = Object.fromEntries(map.touched.map((r) => {
+        const res = runJourney(r.journey, cwd);
+        if (res.status === 'FAIL' && waivers.has(r.journey.id)) {
+          return [r.journey.id, { ...res, status: 'WAIVED', waiver: waivers.get(r.journey.id) }];
+        }
+        return [r.journey.id, res];
+      }));
     }
-    const discoverLines = map.seams.length ? ['Next: find the other repos that share these seams:', ...map.seams.map((s) => `    journeys discover ${s}`)] : [];
-    const text = renderReport({ map, results, discoverLines });
+    const text = rest.includes('--md') ? renderPrBlock({ map, results }) : renderReport({ map, results });
     if (opt(rest, '--out')) writeFileSync(join(cwd, opt(rest, '--out')), text);
     return { code: results ? exitCode(Object.values(results)) : 0, text };
   } catch (e) {
